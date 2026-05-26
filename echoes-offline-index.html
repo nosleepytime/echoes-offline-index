@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ECHO TRACE — Original Found Phone Mystery</title>
+<style>
+  :root{
+    --bg:#050713;
+    --panel:#0e1426;
+    --panel2:#151d34;
+    --glass:rgba(18,26,48,.72);
+    --line:rgba(255,255,255,.13);
+    --line2:rgba(255,255,255,.22);
+    --text:#eef4ff;
+    --muted:#95a3bc;
+    --danger:#ff4d6d;
+    --warn:#ffcc66;
+    --ok:#62f0b5;
+    --cyan:#64e8ff;
+    --violet:#9a7bff;
+    --blue:#5aa7ff;
+    --shadow:0 24px 90px rgba(0,0,0,.56);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:#02040d;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+  body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 18% 8%,rgba(97,232,255,.24),transparent 28%),radial-gradient(circle at 82% 18%,rgba(154,123,255,.20),transparent 31%),radial-gradient(circle at 50% 110%,rgba(255,77,109,.16),transparent 38%),linear-gradient(135deg,#02040d,#070b1a 48%,#03030a);filter:saturate(130%);z-index:-3}
+  body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 4px);mix-blend-mode:overlay;pointer-events:none;z-index:10;opacity:.55}
+  canvas#ambient{position:fixed;inset:0;z-index:-2;opacity:.55}
+  button,input,textarea{font:inherit;color:inherit}
+  button{border:0;cursor:pointer}
+  .stage{height:100%;display:grid;place-items:center;padding:18px;position:relative}
+  .phone-shell{width:min(430px,100%);height:min(890px,100%);border-radius:48px;padding:13px;background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 26%,rgba(255,255,255,.12));box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.18);position:relative}
+  .phone-shell:before{content:"";position:absolute;inset:5px;border-radius:44px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+  .phone{height:100%;border-radius:38px;overflow:hidden;background:var(--bg);position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+  .notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:126px;height:31px;background:#02030a;border-radius:0 0 18px 18px;z-index:20;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .status{position:absolute;top:0;left:0;right:0;height:48px;padding:13px 25px 0;display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.3px;z-index:15;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .status .icons{display:flex;gap:8px;align-items:center;color:#fff;font-size:13px}.battery{width:27px;height:13px;border:2px solid rgba(255,255,255,.72);border-radius:4px;position:relative}.battery:after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;border-radius:2px;background:rgba(255,255,255,.72)}.battery span{display:block;height:100%;width:31%;background:var(--danger);border-radius:2px}.signal{display:flex;gap:2px;align-items:flex-end}.signal i{width:4px;border-radius:3px;background:#fff;opacity:.9}.signal i:nth-child(1){height:5px}.signal i:nth-child(2){height:8px}.signal i:nth-child(3){height:11px}.signal i:nth-child(4){height:14px}.wifi{font-size:16px}.home-indicator{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:135px;height:5px;border-radius:99px;background:rgba(255,255,255,.78);z-index:30}
+  .screen{position:absolute;inset:0;padding-top:48px;overflow:hidden;background:linear-gradient(160deg,#080d1d,#0a1026 42%,#050713);transition:opacity .25s ease, transform .25s ease}.hidden{display:none!important}.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+  .glitching{animation:glitch .28s steps(2,end) 4}@keyframes glitch{0%{filter:hue-rotate(0);transform:translate(0)}20%{filter:hue-rotate(90deg);transform:translate(2px,-1px)}40%{transform:translate(-2px,2px)}60%{filter:hue-rotate(-60deg);transform:translate(1px,1px)}100%{transform:translate(0)}}
+  .lock-wallpaper,.home-wallpaper{position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(100,232,255,.25),transparent 26%),radial-gradient(circle at 75% 42%,rgba(154,123,255,.18),transparent 30%),radial-gradient(circle at 38% 92%,rgba(255,77,109,.12),transparent 34%),linear-gradient(145deg,#050815,#101832 56%,#03040b)}
+  .lock-wallpaper:before,.home-wallpaper:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);transform:skewX(-18deg);animation:sheen 9s infinite linear}@keyframes sheen{0%{translate:-120% 0}55%,100%{translate:140% 0}}
+  .lock-content{position:relative;height:100%;padding:30px 26px 42px;display:flex;flex-direction:column;align-items:center;text-align:center}.lock-time{font-size:70px;font-weight:800;letter-spacing:-3px;margin-top:24px}.lock-date{font-size:17px;color:rgba(255,255,255,.82);margin-top:-4px}.lost-card{margin-top:24px;width:100%;padding:16px;border:1px solid var(--line);border-radius:24px;background:rgba(5,8,20,.46);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.25);text-align:left}.lost-card b{display:block;margin-bottom:6px}.lost-card p{margin:0;color:#c9d4e8;font-size:13px;line-height:1.35}.pin-dots{display:flex;gap:13px;margin-top:20px}.dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.55);box-shadow:0 0 18px rgba(100,232,255,.18)}.dot.filled{background:#fff}.keypad{margin-top:auto;display:grid;grid-template-columns:repeat(3,76px);gap:13px;justify-content:center}.key{height:58px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:27px;font-weight:500;backdrop-filter:blur(10px)}.key:active{transform:scale(.96);background:rgba(255,255,255,.23)}.lock-actions{width:100%;display:flex;justify-content:space-between;margin-top:16px}.mini-lock-btn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.13);font-size:22px}.lock-hint{color:#d6ddec;font-size:13px;margin-top:9px;min-height:18px}
+  .home{height:100%;position:relative;padding:54px 22px 28px}.owner{display:flex;justify-content:space-between;align-items:flex-start;margin:9px 0 18px}.owner h1{font-size:25px;margin:0 0 5px;letter-spacing:-.6px}.owner p{margin:0;color:var(--muted);font-size:13px}.case-chip{padding:9px 12px;border-radius:999px;border:1px solid rgba(100,232,255,.25);background:rgba(100,232,255,.11);font-size:12px;color:#ccf8ff;white-space:nowrap}.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 13px}.app{display:flex;flex-direction:column;align-items:center;gap:7px;background:transparent}.app-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 35px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);position:relative;overflow:hidden}.app-icon:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.24),transparent 38%)}.app span{font-size:12px;color:#edf3ff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.4)}.dock{position:absolute;left:17px;right:17px;bottom:25px;height:88px;border-radius:30px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(22px);display:grid;grid-template-columns:repeat(4,1fr);place-items:center}.badge{position:absolute;right:-4px;top:-4px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;border:2px solid #101832}.corrupt-badge{animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 24px rgba(255,77,109,.8)}}
+  .app-screen{position:absolute;inset:0;background:linear-gradient(160deg,#080c19,#111a31);z-index:12;display:flex;flex-direction:column}.app-header{height:86px;padding:48px 16px 11px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(4,6,14,.42);backdrop-filter:blur(18px)}.back{width:38px;height:31px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);font-size:18px}.app-title{font-size:18px;font-weight:800;letter-spacing:-.2px;flex:1}.app-sub{font-size:12px;color:var(--muted);font-weight:500}.app-body{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}.app-body::-webkit-scrollbar{display:none}.toast{position:absolute;left:18px;right:18px;top:64px;padding:13px 14px;border-radius:18px;background:rgba(10,16,32,.94);border:1px solid rgba(100,232,255,.28);box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:50;font-size:13px;line-height:1.35;animation:toast .35s ease both}.toast b{color:var(--cyan)}@keyframes toast{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+  .list{display:flex;flex-direction:column;gap:10px}.card{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);border-radius:22px;padding:14px;box-shadow:0 16px 35px rgba(0,0,0,.18)}.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:#b9c5db;font-size:13px;line-height:1.42}.card small{display:block;color:#7f8ca6;margin-top:8px}.row{display:flex;align-items:center;gap:12px}.avatar{width:44px;height:44px;border-radius:16px;background:linear-gradient(145deg,var(--cyan),var(--violet));display:grid;place-items:center;font-weight:900;color:#06101c}.thread{justify-content:space-between}.thread-main{min-width:0;flex:1}.thread-name{font-weight:800}.thread-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thread-time{font-size:11px;color:#8b98b2}.chat{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}.bubble{max-width:82%;padding:10px 12px;border-radius:18px;font-size:13px;line-height:1.34;box-shadow:0 12px 26px rgba(0,0,0,.18);white-space:pre-wrap}.bubble.them{align-self:flex-start;background:rgba(255,255,255,.10);border-bottom-left-radius:6px}.bubble.me{align-self:flex-end;background:linear-gradient(145deg,rgba(90,167,255,.92),rgba(154,123,255,.92));border-bottom-right-radius:6px}.choices{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:linear-gradient(transparent,rgba(12,18,35,.96) 22%,rgba(12,18,35,.98))}.choice{padding:10px 12px;border-radius:999px;background:rgba(100,232,255,.11);border:1px solid rgba(100,232,255,.22);font-size:12px;color:#d9fbff}.searchbar{height:42px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);padding:0 12px;color:#fff;width:100%;margin-bottom:12px;outline:none}.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.evidence{min-height:105px;border-radius:20px;padding:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);position:relative;overflow:hidden}.evidence.locked{filter:grayscale(1);opacity:.52}.evidence b{display:block;font-size:13px;margin-bottom:8px}.evidence p{font-size:12px;color:#b7c3d8;margin:0;line-height:1.3}.evidence:before{content:"";position:absolute;right:-25px;bottom:-25px;width:72px;height:72px;border-radius:50%;background:rgba(100,232,255,.08)}.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#c7d2e9}.danger{color:#ffb0bf}.ok{color:#a9ffd9}.warn{color:#ffdf91}.big-btn{width:100%;padding:13px 14px;border-radius:18px;background:linear-gradient(145deg,rgba(100,232,255,.22),rgba(154,123,255,.20));border:1px solid rgba(100,232,255,.25);font-weight:800;margin-top:10px}.small-btn{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:12px}.input-row{display:flex;gap:8px;margin-top:10px}.text-input{flex:1;min-width:0;border-radius:15px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.24);padding:11px 12px;outline:none;color:#fff}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photo{height:160px;border-radius:22px;border:1px solid rgba(255,255,255,.12);overflow:hidden;position:relative;background:#111}.photo .art{position:absolute;inset:0;background:var(--art);filter:saturate(130%)}.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.78));}.photo div:last-child{position:absolute;left:10px;right:10px;bottom:9px;z-index:1}.photo b{font-size:12px}.photo p{margin:3px 0 0;color:#bec9dc;font-size:11px}.note{background:linear-gradient(180deg,rgba(255,236,158,.95),rgba(255,210,96,.88));color:#211708;border-radius:18px;padding:14px;min-height:118px;box-shadow:0 16px 30px rgba(0,0,0,.20);transform:rotate(var(--rot));}.note h3{margin:0 0 8px}.note p{color:#37270b;font-size:13px}.file-row{display:flex;gap:12px;align-items:center;padding:13px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}.file-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(100,232,255,.14);font-size:21px}.terminal{background:#03060d;color:#b7ffdc;border-radius:18px;border:1px solid rgba(98,240,181,.18);padding:13px;min-height:240px;font-size:12px;line-height:1.55;white-space:pre-wrap;box-shadow:inset 0 0 30px rgba(98,240,181,.05)}.map{height:360px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 28% 24%,rgba(100,232,255,.16),transparent 15%),radial-gradient(circle at 70% 68%,rgba(255,77,109,.16),transparent 15%),linear-gradient(125deg,#11182b,#060914);border:1px solid rgba(255,255,255,.12);position:relative}.road{position:absolute;background:rgba(255,255,255,.12);border-radius:999px}.road.r1{width:280px;height:7px;left:-20px;top:90px;transform:rotate(14deg)}.road.r2{width:320px;height:8px;left:40px;top:210px;transform:rotate(-23deg)}.road.r3{width:7px;height:300px;left:205px;top:30px;transform:rotate(8deg)}.pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;background:var(--danger);transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 0 28px rgba(255,77,109,.5)}.pin span{transform:rotate(45deg);font-size:12px}.pin.p1{left:58px;top:72px}.pin.p2{left:186px;top:178px;background:var(--cyan)}.pin.p3{right:72px;bottom:92px;background:var(--warn)}.pin.p4{right:42px;top:54px;background:var(--violet)}.caption{font-size:12px;color:var(--muted);line-height:1.4}.ending{position:absolute;inset:0;z-index:80;background:radial-gradient(circle at 50% 18%,rgba(100,232,255,.18),transparent 35%),linear-gradient(165deg,#050713,#090f20);padding:70px 22px 35px;overflow:auto}.ending h1{font-size:32px;margin:0 0 10px}.ending p{color:#c1cbe0;line-height:1.55}.credits{font-size:12px;color:#8491ac;margin-top:22px}.typing{display:inline-flex;gap:3px;padding:10px 13px;background:rgba(255,255,255,.08);border-radius:18px}.typing i{width:5px;height:5px;border-radius:50%;background:#b7c3d8;animation:bounce 1s infinite}.typing i:nth-child(2){animation-delay:.12s}.typing i:nth-child(3){animation-delay:.24s}@keyframes bounce{50%{transform:translateY(-4px)}}.progress{height:8px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:var(--w)}.mail-body{font-size:13px;line-height:1.48;color:#d8e2f2}.mail-body blockquote{margin:10px 0;padding:10px;border-left:3px solid var(--cyan);background:rgba(100,232,255,.08);color:#bfefff}.scan-ring{width:190px;height:190px;border-radius:50%;margin:20px auto;border:1px solid rgba(100,232,255,.22);background:radial-gradient(circle,rgba(100,232,255,.13),transparent 58%);position:relative;display:grid;place-items:center;overflow:hidden}.scan-ring:before{content:"";position:absolute;width:160%;height:34px;background:linear-gradient(90deg,transparent,rgba(100,232,255,.55),transparent);animation:scan 2.4s infinite}.scan-ring:after{content:"SIGNAL";letter-spacing:4px;font-weight:900;color:#d5fbff}.scan-ring.active:before{animation-duration:.8s}@keyframes scan{0%{transform:translateY(-110px) rotate(18deg)}100%{transform:translateY(110px) rotate(18deg)}}
+  .call-log .avatar{border-radius:50%}.range{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.toggle{width:54px;height:30px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);padding:3px}.toggle i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.toggle.on{background:rgba(98,240,181,.28)}.toggle.on i{transform:translateX(24px)}
+  @media(max-height:740px){.phone-shell{height:100%;border-radius:0;padding:0}.phone{border-radius:0}.notch{display:none}.lock-time{font-size:56px;margin-top:10px}.keypad{grid-template-columns:repeat(3,68px);gap:9px}.key{height:52px}.app-grid{gap:11px 8px}.app-icon{width:54px;height:54px;border-radius:16px}.dock{height:76px}.home{padding-left:16px;padding-right:16px}}
+  @media(max-width:370px){.app-grid{grid-template-columns:repeat(4,1fr);gap:13px 7px}.app-icon{width:52px;height:52px;font-size:24px}.app span{font-size:11px}.evidence-grid{grid-template-columns:1fr}.lock-content{padding-left:18px;padding-right:18px}}
+</style>
+</head>
+<body>
+<canvas id="ambient"></canvas>
+<div class="stage">
+  <div class="phone-shell">
+    <div class="phone" id="phone">
+      <div class="notch"></div>
+      <div class="status"><div id="statusTime">7:05</div><div class="icons"><div class="signal"><i></i><i></i><i></i><i></i></div><div class="wifi">⌁</div><div class="battery"><span></span></div></div></div>
+      <section class="screen" id="lockScreen">
+        <div class="lock-wallpaper"></div>
+        <div class="lock-content">
+          <div class="lock-time" id="lockTime">7:05</div>
+          <div class="lock-date" id="lockDate">Tuesday, July 14</div>
+          <div class="lost-card">
+            <b>Lost Device: AVERY QUINN</b>
+            <p>Emergency note: “If this is found after the storm, tell Noah the station went silent on 14/07. Do not trust the pretty blue van.”</p>
+          </div>
+          <div class="pin-dots" id="pinDots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="lock-hint" id="lockHint">Enter passcode</div>
+          <div class="keypad" id="keypad"></div>
+          <div class="lock-actions"><button class="mini-lock-btn" data-hint>?</button><button class="mini-lock-btn" data-clear>⌫</button></div>
+        </div>
+      </section>
+      <section class="screen hidden" id="homeScreen">
+        <div class="home-wallpaper"></div>
+        <div class="home">
+          <div class="owner"><div><h1>Avery's Phone</h1><p>Recovered near Halcyon Transit • 7:05 PM</p></div><div class="case-chip" id="caseChip">0/10 evidence</div></div>
+          <div class="app-grid" id="appGrid"></div>
+          <div class="dock" id="dock"></div>
+        </div>
+      </section>
+      <section class="app-screen hidden" id="appScreen"></section>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const phone = $('#phone');
+  const lock = $('#lockScreen');
+  const home = $('#homeScreen');
+  const app = $('#appScreen');
+  const saveKey = 'echoTraceSaveV2';
+  const initialState = {
+    unlocked:false,
+    pin:'',
+    currentThread:null,
+    evidence:{},
+    flags:{},
+    trust:{rae:0,moth:0,noah:0},
+    endings:[],
+    theme:'dark',
+    glitch:true
+  };
+  let state = load();
+  const evidenceList = [
+    {id:'ev01', title:'Emergency Date', app:'Lock Screen', text:'The missing date is 14/07. Avery left it as a passcode clue.'},
+    {id:'ev02', title:'Blue Van', app:'Messages', text:'A blue van followed Avery after she left the station.'},
+    {id:'ev03', title:'Night Glass', app:'Voice Memos', text:'Avery recorded a phrase: “night glass bends the signal.”'},
+    {id:'ev04', title:'KITE Key', app:'Gallery', text:'Four corrupted images hide the vault code KITE.'},
+    {id:'ev05', title:'Cygnet Labs', app:'Mail', text:'The private contractor Cygnet paid for illegal signal trials.'},
+    {id:'ev06', title:'Ash Pier', app:'Maps', text:'Avery’s last route ends at Ash Pier under the old relay tower.'},
+    {id:'ev07', title:'The Afterlight File', app:'Files', text:'Vault logs name the final broadcast protocol: AFTERLIGHT.'},
+    {id:'ev08', title:'Moth Is Real', app:'Messages', text:'The anonymous contact has access to internal Cygnet routing.'},
+    {id:'ev09', title:'Noah’s Warning', app:'Calls', text:'Noah called nine times before the phone died. His voicemail mentions a hidden stairway.'},
+    {id:'ev10', title:'Relay Pattern', app:'Pulse', text:'The signal scanner isolates three pulses: 7, 1, 4 — Avery repeated the date as a failsafe.'}
+  ];
+  const apps = [
+    {id:'messages', name:'Messages', icon:'✉️', dock:true, badge:2},
+    {id:'calls', name:'Calls', icon:'📞', dock:true, badge:9},
+    {id:'gallery', name:'Gallery', icon:'🖼️', dock:true, badge:4},
+    {id:'notes', name:'Notes', icon:'📝', dock:true},
+    {id:'mail', name:'Mail', icon:'📨', badge:3},
+    {id:'files', name:'Files', icon:'🗂️', badge:1},
+    {id:'voice', name:'Voice', icon:'🎙️'},
+    {id:'map', name:'Map', icon:'🧭'},
+    {id:'browser', name:'Browser', icon:'🌐'},
+    {id:'pulse', name:'Pulse', icon:'📡', badge:1},
+    {id:'evidence', name:'Evidence', icon:'🧩'},
+    {id:'settings', name:'Settings', icon:'⚙️'}
+  ];
+  const threads = {
+    rae:{name:'Rae Quinn', avatar:'RQ', time:'6:57 PM', preview:'Please tell me you found Avery.', messages:[
+      ['them','Whoever has this phone, please answer. I am Avery’s sister.'],
+      ['them','She sent me one voice note and then everything cut out.'],
+      ['them','If you can still open her apps, look for anything about Ash Pier. She said the water was “singing”.']
+    ], choices:[
+      {text:'I found the phone. I will help.', effect:()=>{state.trust.rae+=1; addMessage('rae','me','I found the phone. I will help.'); addMessage('rae','them','Thank you. Avery trusted notes more than people. Her old habit was hiding keys inside captions.'); collect('ev04');}},
+      {text:'What happened before she vanished?', effect:()=>{addMessage('rae','me','What happened before she vanished?'); addMessage('rae','them','She was hired to archive storm sounds for a company called Cygnet. Then she realized the recordings were not weather.'); collect('ev05');}}
+    ]},
+    noah:{name:'Noah Vale', avatar:'NV', time:'6:44 PM', preview:'Do not go to the relay alone.', messages:[
+      ['them','Avery, if you read this, leave the station now.'],
+      ['them','I saw the blue van again. No plates. Same cracked left tail light.'],
+      ['them','The hidden stairway is under the pier service room. Use the old bronze door, not the glass one.']
+    ], choices:[
+      {text:'Save voicemail clue', effect:()=>{addMessage('noah','me','Saving this warning as evidence.'); collect('ev02'); collect('ev09');}},
+      {text:'Ask about Cygnet', effect:()=>{addMessage('noah','me','What is Cygnet doing?'); addMessage('noah','them','Cygnet calls it “acoustic memory recovery.” Avery called it theft. They pull voices out of dead broadcasts.'); collect('ev05');}}
+    ]},
+    moth:{name:'Unknown: MOTH', avatar:'M', time:'7:03 PM', preview:'You are holding the wrong phone.', messages:[
+      ['them','You are holding the wrong phone.'],
+      ['them','Avery hid the truth because truth can become a weapon.'],
+      ['them','Find AFTERLIGHT, but do not publish it unless you know who profits from panic.']
+    ], choices:[
+      {text:'Who are you?', effect:()=>{state.trust.moth+=1; addMessage('moth','me','Who are you?'); addMessage('moth','them','A locked door. A borrowed name. A person who still wants Avery alive. Look for the file named KITE.'); collect('ev08');}},
+      {text:'I do not trust you.', effect:()=>{state.trust.moth-=1; addMessage('moth','me','I do not trust you.'); addMessage('moth','them','Good. Trust is exactly how Cygnet got everyone to sign consent forms.'); collect('ev08');}}
+    ]}
+  };
+  function load(){try{return Object.assign({},initialState,JSON.parse(localStorage.getItem(saveKey)||'{}'));}catch(e){return structuredClone(initialState)}}
+  function save(){localStorage.setItem(saveKey,JSON.stringify(state)); updateCaseChip();}
+  function reset(){localStorage.removeItem(saveKey); state=structuredClone(initialState); location.reload();}
+  function collect(id){if(!state.evidence[id]){state.evidence[id]=Date.now(); toast('<b>Evidence found:</b> '+ evidenceList.find(e=>e.id===id).title); save(); maybeFinalNotify();}}
+  function evidenceCount(){return Object.keys(state.evidence).length}
+  function has(id){return !!state.evidence[id]}
+  function updateCaseChip(){const chip=$('#caseChip'); if(chip) chip.textContent=evidenceCount()+'/'+evidenceList.length+' evidence';}
+  function toast(html){const old=$('.toast'); if(old) old.remove(); const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; phone.appendChild(t); setTimeout(()=>t.remove(),3000);}
+  function vibrate(){if(navigator.vibrate) navigator.vibrate(45)}
+  function timeNow(){const d=new Date(); let h=d.getHours(); const m=String(d.getMinutes()).padStart(2,'0'); const am=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m+' '+am;}
+  function renderTime(){const d=new Date(); let h=d.getHours(); const m=String(d.getMinutes()).padStart(2,'0'); h=h%12||12; $('#statusTime').textContent=h+':'+m; $('#lockTime').textContent=h+':'+m; const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; const months=['January','February','March','April','May','June','July','August','September','October','November','December']; $('#lockDate').textContent=days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate();}
+  setInterval(renderTime,15000); renderTime();
+  function initLock(){const pad=$('#keypad'); pad.innerHTML=''; ['1','2','3','4','5','6','7','8','9','0'].forEach(n=>{const b=document.createElement('button'); b.className='key'; b.textContent=n; b.onclick=()=>pressPin(n); pad.appendChild(b);}); $('[data-clear]').onclick=()=>{state.pin=state.pin.slice(0,-1); drawDots();}; $('[data-hint]').onclick=()=>{$('#lockHint').textContent='Hint: Avery wrote the storm date as day/month.';}; if(state.unlocked) showHome();}
+  function pressPin(n){if(state.pin.length>=4) return; state.pin+=n; drawDots(); if(state.pin.length===4){setTimeout(()=>{if(state.pin==='1407'){state.unlocked=true; collect('ev01'); save(); showHome();}else{state.pin=''; drawDots(); $('#lockHint').textContent='Incorrect passcode'; phone.classList.add('glitching'); vibrate(); setTimeout(()=>phone.classList.remove('glitching'),600);}},150)}}
+  function drawDots(){document.querySelectorAll('#pinDots .dot').forEach((d,i)=>d.classList.toggle('filled',i<state.pin.length));}
+  function showHome(){lock.classList.add('hidden'); home.classList.remove('hidden'); home.classList.add('fade'); renderHome();}
+  function renderHome(){const grid=$('#appGrid'), dock=$('#dock'); grid.innerHTML=''; dock.innerHTML=''; apps.forEach(a=>{const btn=document.createElement('button'); btn.className='app'; btn.innerHTML=`<div class="app-icon ${a.badge?'corrupt-badge':''}">${a.icon}${a.badge?`<i class="badge">${a.badge}</i>`:''}</div><span>${a.name}</span>`; btn.onclick=()=>openApp(a.id); (a.dock?dock:grid).appendChild(btn);}); updateCaseChip();}
+  function openApp(id){app.classList.remove('hidden'); app.classList.add('fade'); app.innerHTML=`<div class="app-header"><button class="back" id="backBtn">‹</button><div><div class="app-title">${apps.find(a=>a.id===id)?.name||id}</div><div class="app-sub">Avery Quinn’s recovered device</div></div></div><div class="app-body" id="appBody"></div>`; $('#backBtn').onclick=()=>{app.classList.add('hidden'); app.innerHTML='';}; const body=$('#appBody'); ({messages:renderMessages,calls:renderCalls,gallery:renderGallery,notes:renderNotes,mail:renderMail,files:renderFiles,voice:renderVoice,map:renderMap,browser:renderBrowser,pulse:renderPulse,evidence:renderEvidence,settings:renderSettings}[id]||renderMissing)(body); save();}
+  function renderMissing(b){b.innerHTML='<div class="card"><h3>Corrupted App</h3><p>This app does not respond.</p></div>';}
+  function renderMessages(b){if(state.currentThread){renderThread(b,state.currentThread);return;} b.innerHTML='<input class="searchbar" placeholder="Search messages" oninput="window.echoFilterThreads(this.value)"><div class="list" id="threadList"></div>'; drawThreadList(); window.echoFilterThreads=(q)=>drawThreadList(q);}
+  function drawThreadList(q=''){const list=$('#threadList'); if(!list)return; list.innerHTML=''; Object.entries(threads).filter(([id,t])=>(t.name+' '+t.preview).toLowerCase().includes(q.toLowerCase())).forEach(([id,t])=>{const el=document.createElement('button'); el.className='card row thread'; el.innerHTML=`<div class="avatar">${t.avatar}</div><div class="thread-main"><div class="thread-name">${t.name}</div><div class="thread-preview">${t.preview}</div></div><div class="thread-time">${t.time}</div>`; el.onclick=()=>{state.currentThread=id; renderThread($('#appBody'),id)}; list.appendChild(el);});}
+  function addMessage(id,who,text){threads[id].messages.push([who,text]);}
+  function renderThread(b,id){const t=threads[id]; b.innerHTML=`<div class="list"><button class="small-btn" id="threadBack">← Threads</button><div class="row card"><div class="avatar">${t.avatar}</div><div><h3>${t.name}</h3><p>${t.preview}</p></div></div><div class="chat" id="chatBox"></div></div>`; $('#threadBack').onclick=()=>{state.currentThread=null; renderMessages(b);}; const chat=$('#chatBox'); t.messages.forEach(m=>{const d=document.createElement('div'); d.className='bubble '+(m[0]==='me'?'me':'them'); d.textContent=m[1]; chat.appendChild(d);}); const choices=document.createElement('div'); choices.className='choices'; t.choices.forEach((c,i)=>{const btn=document.createElement('button'); btn.className='choice'; btn.textContent=c.text; btn.onclick=()=>{c.effect(); t.choices.splice(i,1); renderThread(b,id);}; choices.appendChild(btn);}); if(t.choices.length) chat.appendChild(choices); if(id==='moth' && has('ev07')){const btn=document.createElement('button'); btn.className='big-btn'; btn.textContent='Send AFTERLIGHT to MOTH'; btn.onclick=()=>ending('moth'); chat.appendChild(btn);} chat.scrollTop=chat.scrollHeight;}
+  function renderCalls(b){b.innerHTML=`<div class="list call-log">
+    <div class="card"><h3>Missed Calls</h3><p>Noah called 9 times between 6:12 PM and 6:44 PM. One voicemail survived.</p><button class="big-btn" id="playVoiceMail">Play Voicemail Transcript</button></div>
+    <div class="card row"><div class="avatar">NV</div><div><h3>Noah Vale</h3><p class="danger">Missed • 6:44 PM</p></div></div>
+    <div class="card row"><div class="avatar">RQ</div><div><h3>Rae Quinn</h3><p>Incoming • 6:57 PM</p></div></div>
+    <div class="card row"><div class="avatar">?</div><div><h3>Private Number</h3><p class="warn">Blocked • 7:01 PM</p></div></div>
+  </div>`; $('#playVoiceMail').onclick=()=>{toast('<b>Voicemail:</b> “Avery, the stairway is under Ash Pier. Bronze door. Not glass.”'); collect('ev09');};}
+  function renderGallery(b){const photos=[
+    ['K','Storm Kiosk','Metadata tag: K • last edited 5:11 PM','radial-gradient(circle at 55% 28%,#64e8ff,transparent 20%),linear-gradient(145deg,#10203b,#060914)'],
+    ['I','Intersection Camera','Metadata tag: I • blue van blur','radial-gradient(circle at 24% 70%,#ff4d6d,transparent 18%),linear-gradient(135deg,#161223,#07101d)'],
+    ['T','Transit Tunnel','Metadata tag: T • audio spike','radial-gradient(circle at 70% 40%,#ffcc66,transparent 18%),linear-gradient(160deg,#10172f,#02040d)'],
+    ['E','East Pier','Metadata tag: E • coordinates erased','radial-gradient(circle at 35% 40%,#9a7bff,transparent 22%),linear-gradient(120deg,#09101b,#171024)']
+  ]; b.innerHTML='<div class="card"><h3>Recovered Photos</h3><p>Four images were corrupted, but their metadata tags survived. Tap every image to log the hidden key.</p></div><div class="gallery">'+photos.map((p,i)=>`<button class="photo" data-photo="${i}" style="--art:${p[3]}"><div class="art"></div><div><b>${p[1]}</b><p>${p[2]}</p></div></button>`).join('')+'</div>'; b.querySelectorAll('[data-photo]').forEach(x=>x.onclick=()=>{toast('<b>Metadata:</b> '+photos[x.dataset.photo][2]); state.flags['photo'+x.dataset.photo]=true; if([0,1,2,3].every(i=>state.flags['photo'+i])) collect('ev04'); save();});}
+  function renderNotes(b){b.innerHTML=`<div class="card"><h3>Avery’s Notes</h3><p>Some notes are normal. One is locked with a phrase from a voice memo.</p></div><div class="list">
+    <div class="note" style="--rot:-1.5deg"><h3>Shopping</h3><p>Batteries, raincoat, instant noodles. Ask Rae to feed Comet.</p></div>
+    <div class="note" style="--rot:1.2deg"><h3>Rule</h3><p>If a recording answers back, stop listening. If it uses your name, leave.</p></div>
+    <div class="card"><h3>Locked Note: Relay Interview</h3><p>Enter the two-word phrase Avery repeats in a voice memo. Spaces do not matter.</p><div class="input-row"><input class="text-input" id="noteCode" placeholder="Passphrase"><button class="small-btn" id="unlockNote">Unlock</button></div><div id="noteResult"></div></div>
+  </div>`; $('#unlockNote').onclick=()=>{const v=$('#noteCode').value.toLowerCase().replace(/\s+/g,''); if(v==='nightglass'){ $('#noteResult').innerHTML='<div class="card"><h3>Relay Interview</h3><p>“Cygnet is not recording storms. They are training a system to reconstruct voices from damaged audio. The missing volunteers never agreed to be replayed.”</p></div>'; collect('ev03'); collect('ev05');} else toast('Wrong passphrase. Check Voice Memos.');};}
+  function renderMail(b){b.innerHTML=`<div class="list">
+    <div class="card"><h3>From: procurement@cygnet-private.example</h3><p>Subject: Halcyon relay trial invoice</p><small>Yesterday, 11:20 PM</small><button class="big-btn" data-mail="invoice">Open</button></div>
+    <div class="card"><h3>From: Dr. Mina Sorrel</h3><p>Subject: Do not send Avery back there</p><small>Today, 4:18 PM</small><button class="big-btn" data-mail="warning">Open</button></div>
+    <div class="card"><h3>Draft: To Rae</h3><p>Subject: If I disappear</p><small>Unsaved draft</small><button class="big-btn" data-mail="draft">Open</button></div>
+    <div id="mailOpen"></div>
+  </div>`; b.querySelectorAll('[data-mail]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.mail; const html={
+      invoice:'<h3>Halcyon Relay Trial Invoice</h3><p class="mail-body">Line item: off-grid mobile archive, blue transit van, tower access, public-disclosure suppression. Client: <b>Cygnet Labs</b>.</p>',
+      warning:'<h3>Do not send Avery back there</h3><p class="mail-body">Avery is asking the right questions. The relay is pulling voices out of emergency channels. Someone inside Cygnet moved the trial to <b>Ash Pier</b> because the station logs were compromised.</p>',
+      draft:'<h3>If I disappear</h3><p class="mail-body">Rae, I thought the signal was a hoax. It said mom’s name through static. I am going to Ash Pier to prove Cygnet faked it. If I do not come back, look for the file that sounds like a sunrise after a blackout.</p><blockquote>“After light. After silence. AFTERLIGHT.”</blockquote>'
+    }[id]; $('#mailOpen').innerHTML='<div class="card">'+html+'</div>'; if(id==='invoice') collect('ev05'); if(id==='warning') collect('ev06'); if(id==='draft') collect('ev07');});}
+  function renderFiles(b){b.innerHTML=`<div class="list">
+    <div class="file-row"><div class="file-icon">📄</div><div><b>READ_ME_FIRST.txt</b><p class="caption">Avery: “Captions are safer than passwords.”</p></div></div>
+    <div class="file-row"><div class="file-icon">🧪</div><div><b>signal_sample.corrupt</b><p class="caption">Unreadable binary fragment.</p></div></div>
+    <div class="card"><h3>Encrypted Vault</h3><p>Filename: KITE.archive. Enter the four-letter key hidden across Gallery metadata.</p><div class="input-row"><input class="text-input mono" id="vaultCode" placeholder="CODE"><button class="small-btn" id="vaultOpen">Open</button></div><div id="vaultResult"></div></div>
+  </div>`; $('#vaultOpen').onclick=()=>{const v=$('#vaultCode').value.trim().toUpperCase(); if(v==='KITE'){ $('#vaultResult').innerHTML='<div class="terminal">DECRYPTED: AFTERLIGHT.log\n\n7:00 PM — Relay awake.\n7:01 PM — Voice reconstruction successful.\n7:03 PM — Subject AVERY QUINN diverted to Ash Pier.\n7:04 PM — MOTH override detected.\n\nFinal protocol keyword: AFTERLIGHT.</div>'; collect('ev07'); collect('ev08');} else toast('Vault rejected the key.');};}
+  function renderVoice(b){b.innerHTML=`<div class="list">
+    <div class="card"><h3>Voice Memo 014 — “under rain”</h3><p>Duration: 00:37 • partially transcribed</p><button class="big-btn" data-voice="one">Read Transcript</button></div>
+    <div class="card"><h3>Voice Memo 015 — “night glass”</h3><p>Duration: 01:04 • heavily distorted</p><button class="big-btn" data-voice="two">Read Transcript</button></div>
+    <div class="card"><h3>Voice Memo 016 — “not mom”</h3><p>Duration: 00:19 • panic breathing</p><button class="big-btn" data-voice="three">Read Transcript</button></div>
+    <div id="voiceOpen"></div>
+  </div>`; b.querySelectorAll('[data-voice]').forEach(x=>x.onclick=()=>{const id=x.dataset.voice; const map={one:'Rain is hitting the transit roof, but the meters react before thunder. That means the sound is not coming from the sky.',two:'Night glass bends the signal. That is the phrase on the lab wall. They think poetry makes crimes look gentle.',three:'It used mom’s voice. Not a recording. A reconstruction. I am going to Ash Pier. If I vanish, do not let them own my voice too.'}; $('#voiceOpen').innerHTML='<div class="card"><h3>Transcript</h3><p>'+map[id]+'</p></div>'; if(id==='two') collect('ev03'); if(id==='three') collect('ev06');});}
+  function renderMap(b){b.innerHTML=`<div class="card"><h3>Last Known Route</h3><p>GPS is damaged, but cached points survived. Tap the route pins to register locations.</p></div><div class="map">
+    <div class="road r1"></div><div class="road r2"></div><div class="road r3"></div>
+    <button class="pin p1" data-pin="station"><span>1</span></button><button class="pin p2" data-pin="van"><span>2</span></button><button class="pin p3" data-pin="pier"><span>3</span></button><button class="pin p4" data-pin="tower"><span>4</span></button>
+  </div><div id="mapInfo" class="card" style="margin-top:12px"><h3>No pin selected</h3><p>Choose a cached route point.</p></div>`; b.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{const info={station:['Halcyon Station','Avery recorded the first unnatural signal here.'],van:['Service Road','Camera cache caught the blue van with a cracked tail light.'],pier:['Ash Pier','Last location before blackout. The bronze stairway is below the service room.'],tower:['Old Relay Tower','The tower points toward the water, not the city.']}; const x=info[p.dataset.pin]; $('#mapInfo').innerHTML=`<h3>${x[0]}</h3><p>${x[1]}</p>`; if(p.dataset.pin==='pier') collect('ev06'); if(p.dataset.pin==='van') collect('ev02');});}
+  function renderBrowser(b){b.innerHTML=`<div class="list">
+    <div class="card"><h3>Local News Cache</h3><p><b>Three volunteers left a Cygnet audio study early.</b> The company says the study measured stress response during storms. Families say participants heard familiar voices that were never recorded.</p><small>Cached 2 days ago</small></div>
+    <div class="card"><h3>Archived Forum Post</h3><p>User <b>MOTH</b>: “If they can rebuild a voice from fragments, they can rebuild permission too. Consent becomes a sound effect.”</p><small>Deleted thread recovered from cache</small></div>
+    <div class="card"><h3>Transit Alert</h3><p>Halcyon Station closed after electrical damage. Witnesses reported a blue van leaving the area before police arrived.</p><button class="big-btn" id="browserCollect">Save cache to evidence</button></div>
+  </div>`; $('#browserCollect').onclick=()=>{collect('ev02'); collect('ev08');};}
+  function renderPulse(b){b.innerHTML=`<div class="card"><h3>Pulse Scanner</h3><p>This illegal debugging app listens for encoded relay pulses. It does not use the real microphone; this is a story puzzle simulation.</p></div><div class="scan-ring" id="scanRing"></div><button class="big-btn" id="runScan">Run Scan</button><div id="scanResult"></div>`; $('#runScan').onclick=()=>{const ring=$('#scanRing'); ring.classList.add('active'); $('#scanResult').innerHTML='<div class="terminal">Scanning cached signal...\nPulse 1: 7\nPulse 2: 1\nPulse 3: 4\nMissing separator recovered from lock screen: 0\nPattern repeats: 14/07\nPhrase detected: AFTERLIGHT</div>'; collect('ev10'); setTimeout(()=>ring.classList.remove('active'),2600);};}
+  function renderEvidence(b){const pct=Math.round(evidenceCount()/evidenceList.length*100); b.innerHTML=`<div class="card"><h3>Evidence Board</h3><p>${evidenceCount()} of ${evidenceList.length} fragments recovered.</p><div class="progress" style="--w:${pct}%"><span></span></div><p class="caption">Find enough evidence to unlock final actions.</p></div><div class="evidence-grid">${evidenceList.map(e=>`<div class="evidence ${has(e.id)?'':'locked'}"><b>${has(e.id)?'✓':'?'} ${e.title}</b><p>${has(e.id)?e.text:'Not discovered yet. Source: '+e.app}</p></div>`).join('')}</div><div class="card" style="margin-top:12px"><h3>Final Reconstruction</h3><p>When you understand the missing broadcast, enter the protocol keyword from Avery’s files.</p><div class="input-row"><input class="text-input mono" id="finalKey" placeholder="KEYWORD"><button class="small-btn" id="finalCheck">Check</button></div><div id="finalArea"></div></div>`; $('#finalCheck').onclick=()=>{const v=$('#finalKey').value.trim().toUpperCase(); if(v==='AFTERLIGHT'){state.flags.finalUnlocked=true; save(); finalChoices();} else toast('Wrong keyword. Search Mail, Files, and Voice.');}; if(state.flags.finalUnlocked) finalChoices();}
+  function finalChoices(){const area=$('#finalArea'); if(!area)return; const ready=evidenceCount()>=7; area.innerHTML=`<div class="card"><h3>Broadcast Control Open</h3><p>${ready?'You have enough proof to choose Avery’s fate.':'You can choose now, but missing evidence may create a worse ending.'}</p><button class="big-btn" id="endPublish">Publish the evidence and warn Rae</button><button class="big-btn" id="endErase">Trust MOTH and erase AFTERLIGHT</button><button class="big-btn" id="endPolice">Send everything to authorities immediately</button></div>`; $('#endPublish').onclick=()=>ending('publish'); $('#endErase').onclick=()=>ending('erase'); $('#endPolice').onclick=()=>ending('police');}
+  function renderSettings(b){b.innerHTML=`<div class="list">
+    <div class="card setting-row"><div><h3>Signal Glitch</h3><p>Visual interference effects.</p></div><button class="toggle ${state.glitch?'on':''}" id="glitchToggle"><i></i></button></div>
+    <div class="card"><h3>Save Data</h3><p>This game saves only in your browser using localStorage. No server. No tracking.</p><button class="big-btn" id="resetGame">Reset Game</button></div>
+    <div class="card"><h3>Credits</h3><p>Echo Trace is an original browser mystery inspired by found-phone investigation games, with original story, names, puzzles, and UI.</p></div>
+  </div>`; $('#glitchToggle').onclick=()=>{state.glitch=!state.glitch; save(); renderSettings(b)}; $('#resetGame').onclick=()=>{if(confirm('Reset all Echo Trace progress?')) reset();};}
+  function maybeFinalNotify(){if(evidenceCount()===7 && !state.flags.finalToast){state.flags.finalToast=true; toast('<b>Case update:</b> enough fragments recovered. Check Evidence.'); save();}}
+  function ending(type){let title='', body=''; const full=evidenceCount()>=8; if(type==='publish'){
+      title=full?'ENDING: THE RELAY BREAKS':'ENDING: STATIC JUSTICE';
+      body=full?'You publish the invoice, route, voicemail, and AFTERLIGHT log together. Rae gets to Ash Pier with Noah before Cygnet can clear the relay. Avery is found alive under the service stairway, weak but laughing at the sky because it sounds like rain again. Cygnet denies everything until MOTH leaks their internal routing table. The public calls it the Echo Trace scandal.':'You publish what you have, but gaps let Cygnet frame Avery as a hoaxer. Rae still follows the clues to Ash Pier, yet the company removes most hardware before investigators arrive. Avery survives, but the truth becomes harder to prove.';
+    } else if(type==='erase' || type==='moth'){
+      title=state.trust.moth>=0?'ENDING: MOTH DOOR':'ENDING: BLACK WATER';
+      body=state.trust.moth>=0?'You send AFTERLIGHT to MOTH. The phone goes black for eleven seconds, then every Cygnet archive server begins broadcasting consent forms, invoices, and stolen voice models. Avery is not found tonight, but one final text arrives: “She is breathing. Keep the phone.”':'You erase the protocol without enough trust or proof. The relay goes quiet. Too quiet. A week later, a new advertisement uses Avery’s voice to sell storm insurance.';
+    } else {
+      title=full?'ENDING: PAPER TRAIL':'ENDING: EVIDENCE SINK';
+      body=full?'Authorities receive a complete evidence package. The response is slow, but the chain is clean. Cygnet’s lawyers cannot delete the cached files fast enough. Avery is recovered after thirty-one hours. She refuses interviews and starts recording birds instead of storms.':'You send an incomplete report. It lands in the wrong inbox. The blue van leaves Ash Pier before dawn. Rae never stops searching, but the phone becomes the only place Avery still answers.';
+    }
+    const e=document.createElement('div'); e.className='ending fade'; e.innerHTML=`<h1>${title}</h1><p>${body}</p><div class="card"><h3>Case Summary</h3><p>Evidence recovered: ${evidenceCount()}/${evidenceList.length}</p><p>Rae trust: ${state.trust.rae} • MOTH trust: ${state.trust.moth}</p><button class="big-btn" id="returnHome">Return to Phone</button><button class="big-btn" id="freshStart">Start Over</button></div><div class="credits">Original project: ECHO TRACE. One-file HTML/CSS/JS game. No external assets. No copyrighted story, characters, art, or audio.</div>`; phone.appendChild(e); $('#returnHome').onclick=()=>e.remove(); $('#freshStart').onclick=reset;}
+  function initCanvas(){const c=$('#ambient'), ctx=c.getContext('2d'); let w,h,pts=[]; function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;pts=Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35*devicePixelRatio,vy:(Math.random()-.5)*.35*devicePixelRatio,r:(Math.random()*2+1)*devicePixelRatio}));} addEventListener('resize',resize); resize(); function draw(){ctx.clearRect(0,0,w,h); for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(100,232,255,.30)';ctx.fill();} ctx.strokeStyle='rgba(154,123,255,.10)'; for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy); if(d<130*devicePixelRatio){ctx.globalAlpha=1-d/(130*devicePixelRatio);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1;}} requestAnimationFrame(draw);} draw();}
+  window.addEventListener('error',e=>{console.error(e); toast('<b>Game error:</b> '+e.message);});
+  initCanvas(); initLock();
+})();
+</script>
+</body>
+</html>
+
